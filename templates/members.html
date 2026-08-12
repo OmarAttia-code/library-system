@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row mb-4 align-items-center">
+    <div class="col-md-6">
+        <h2>Library Members</h2>
+    </div>
+    <div class="col-md-6">
+        <form action="/members" method="GET" class="d-flex">
+            <input type="text" name="query" class="form-control me-2" placeholder="Search by Name, Email, or Phone..." value="{{ query }}">
+            <button type="submit" class="btn btn-outline-primary">Search</button>
+            <a href="/members" class="btn btn-outline-secondary ms-2">Clear</a>
+        </form>
+    </div>
+</div>
+
+<div class="card shadow-sm">
+    <div class="card-body">
+        <table class="table table-hover mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>ID</th>
+                    <th>Name</th>
+                    <th>Email</th>
+                    <th>Phone</th>
+                    <th>Join Date</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for member in members %}
+                <tr>
+                    <td>{{ member.id }}</td>
+                    <td><strong>{{ member.name }}</strong></td>
+                    <td>{{ member.email }}</td>
+                    <td>{{ member.phone }}</td>
+                    <td>{{ member.join_date }}</td>
+                    <td>
+                        <a href="/members/edit/{{ member.id }}" class="btn btn-sm btn-warning me-1">Edit</a>
+                        <form action="/members/delete/{{ member.id }}" method="POST" style="display:inline;" onsubmit="return confirm('Delete this member completely?');">
+                            <button type="submit" class="btn btn-sm btn-danger">Delete</button>
+                        </form>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="6" class="text-center text-muted py-4">No members found. Register a new user below!</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="card shadow-sm mt-4">
+    <div class="card-body">
+        <h4>Register New Member</h4>
+        <form action="/members/add" method="POST" class="row g-3 mt-2">
+            <div class="col-md-4">
+                <input type="text" name="name" class="form-control" placeholder="Full Name" required>
+            </div>
+            <div class="col-md-4">
+                <input type="email" name="email" class="form-control" placeholder="Email Address" required> <!--verify user input-->
+            </div>
+            <div class="col-md-3">
+                <input type="text" name="phone" class="form-control" placeholder="Phone Number">
+            </div>
+            <div class="col-md-1">
+                <button type="submit" class="btn btn-primary w-100">+</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
