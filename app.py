@@ -196,6 +196,20 @@ def return_loan(id):
 @app.route('/reports')
 def reports():
     conn = get_db_connection()
+    
+    total_books = conn.execute('SELECT COUNT(*) FROM BOOKS').fetchone()[0]
+    total_members = conn.execute('SELECT COUNT(*) FROM MEMBERS').fetchone()[0]
+    active_loans = conn.execute('SELECT COUNT(*) FROM LOANS WHERE return_date IS NULL').fetchone()[0]
+    
+    most_borrowed = conn.execute('''
+        SELECT BOOKS.title, COUNT(LOANS.book_id) as borrow_count 
+        FROM LOANS 
+        JOIN BOOKS ON LOANS.book_id = BOOKS.id 
+        GROUP BY LOANS.book_id 
+        ORDER BY borrow_count DESC 
+        LIMIT 5
+    ''').fetchall()
+
     loans = conn.execute('''
         SELECT LOANS.id, BOOKS.title, MEMBERS.name, LOANS.loan_date, LOANS.due_date, LOANS.return_date 
         FROM LOANS
@@ -224,7 +238,7 @@ def reports():
             overdue_loans.append(loan_dict)
             
     conn.close()
-    return render_template('reports.html', overdue_loans=overdue_loans)
+    return render_template('reports.html', overdue_loans=overdue_loans, total_books=total_books, total_members=total_members, active_loans=active_loans, most_borrowed=most_borrowed)
 
 if __name__ == '__main__':
     app.run(debug=True, port=5001)
