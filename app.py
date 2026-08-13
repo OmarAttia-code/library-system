@@ -193,5 +193,38 @@ def return_loan(id):
     conn.close()
     return redirect(url_for('list_loans'))
 
+@app.route('/reports')
+def reports():
+    conn = get_db_connection()
+    loans = conn.execute('''
+        SELECT LOANS.id, BOOKS.title, MEMBERS.name, LOANS.loan_date, LOANS.due_date, LOANS.return_date 
+        FROM LOANS
+        JOIN BOOKS ON LOANS.book_id = BOOKS.id
+        JOIN MEMBERS ON LOANS.member_id = MEMBERS.id
+    ''').fetchall()
+    
+    overdue_loans = []
+    today = date.today()
+    
+    for loan in loans:
+        due_date = date.fromisoformat(loan['due_date'])
+        
+        if loan['return_date']:
+            end_date = date.fromisoformat(loan['return_date'])
+        else:
+            end_date = today
+            
+        if end_date > due_date:
+            days_late = (end_date - due_date).days
+            fine = days_late * 5 
+            
+            loan_dict = dict(loan)
+            loan_dict['days_late'] = days_late
+            loan_dict['fine'] = fine
+            overdue_loans.append(loan_dict)
+            
+    conn.close()
+    return render_template('reports.html', overdue_loans=overdue_loans)
+
 if __name__ == '__main__':
     app.run(debug=True, port=5001)

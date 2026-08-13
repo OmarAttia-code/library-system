@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12">
+        <h2>Overdue Books & Fines Report</h2>
+        <p class="text-muted">Displays all loans past their 14-day due date. Fines are calculated at 5 per day late.</p>
+    </div>
+</div>
+
+<div class="card shadow-sm border-danger">
+    <div class="card-body">
+        <table class="table table-hover mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>Loan ID</th>
+                    <th>Member Name</th>
+                    <th>Book Title</th>
+                    <th>Due Date</th>
+                    <th>Status</th>
+                    <th>Days Late</th>
+                    <th>Total Fine</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for loan in overdue_loans %}
+                <tr>
+                    <td>{{ loan.id }}</td>
+                    <td><strong>{{ loan.name }}</strong></td>
+                    <td>{{ loan.title }}</td>
+                    <td>{{ loan.due_date }}</td>
+                    <td>
+                        {% if loan.return_date %}
+                            <span class="badge bg-secondary">Returned Late</span>
+                        {% else %}
+                            <span class="badge bg-danger">Still Missing</span>
+                        {% endif %}
+                    </td>
+                    <td class="text-danger fw-bold">{{ loan.days_late }} Days</td>
+                    <td class="text-danger fw-bold">{{ loan.fine }}</td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="7" class="text-center text-success py-4">
+                        <strong>🎉 No overdue books! Every member is in good standing.</strong>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
